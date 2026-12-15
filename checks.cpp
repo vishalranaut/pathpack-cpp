@@ -13,5 +13,21 @@ int main() {
     assert(a.back().second == (i <= 7 ? 25 : i + 60));
   }
   assert(route(4, 0, 3, 15, 3, rides, {}).empty());
+  assert((route(4, 0, 0, 5, 0, rides, w) == std::vector<Point>{{0, 5}}));
+  auto expectInvalid = [](auto fn) {
+    try {
+      fn();
+      assert(false);
+    } catch (const std::invalid_argument &) {
+    }
+  };
+  expectInvalid([&] { route(4, -1, 3, 0, 1, rides, w); });
+  expectInvalid([&] { route(4, 0, 4, 0, 1, rides, w); });
+  expectInvalid([&] { route(4, 0, 3, -1, 1, rides, w); });
+  expectInvalid([&] { route(4, 0, 3, 0, -1, rides, w); });
+  expectInvalid([&] { route(4, 0, 3, 0, 1001, rides, w); });
+  expectInvalid([&] { route(4, 0, 3, 0, 1, {}, {{0, 1, -1}}); });
+  expectInvalid([&] { route(4, 0, 3, 0, 1, {{0, 1, 10, 5, 0}}, {}); });
+  expectInvalid([&] { route(4, 0, 3, 0, 1, {{0, 1, 5, 10, -1}}, {}); });
   return 0;
 }

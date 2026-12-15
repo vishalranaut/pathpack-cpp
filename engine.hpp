@@ -32,19 +32,27 @@ inline std::vector<Point> route(int n, int start, int end, int time, int rounds,
       throw std::invalid_argument("ride");
   constexpr Cost inf = std::numeric_limits<Cost>::max();
   std::vector<Cost> d(n, inf);
+  std::vector<char> marked(n, 0);
   d[start] = time;
+  marked[start] = 1;
   std::vector<Point> pareto;
   for (int k = 0; k <= rounds; k++) {
     if (k) {
       auto old = d;
-      for (auto r : rides)
-        if (old[r.from] <= Cost(r.depart) + r.delay)
-          d[r.to] = std::min(d[r.to], Cost(r.arrive) + r.delay);
+      for (auto r : rides) {
+        Cost arr = Cost(r.arrive) + r.delay;
+        if (old[r.from] <= Cost(r.depart) + r.delay && arr < d[r.to]) {
+          d[r.to] = arr;
+          marked[r.to] = 1;
+        }
+      }
     }
     std::priority_queue<Item, std::vector<Item>, std::greater<Item>> q;
     for (int i = 0; i < n; i++)
-      if (d[i] != inf)
+      if (marked[i]) {
         q.emplace(d[i], i);
+        marked[i] = 0;
+      }
     while (!q.empty()) {
       auto [t, u] = q.top();
       q.pop();
