@@ -29,5 +29,15 @@ int main() {
   expectInvalid([&] { route(4, 0, 3, 0, 1, {}, {{0, 1, -1}}); });
   expectInvalid([&] { route(4, 0, 3, 0, 1, {{0, 1, 10, 5, 0}}, {}); });
   expectInvalid([&] { route(4, 0, 3, 0, 1, {{0, 1, 5, 10, -1}}, {}); });
+
+  // Walking can require multiple hops. A zero-cost cycle must terminate,
+  // and two connecting rides cannot be used in a single round.
+  std::vector<Walk> transfers{{1, 2, 1}, {2, 3, 0}, {3, 2, 0}};
+  std::vector<Ride> legs{{0, 1, 5, 8, 0}, {3, 4, 9, 13, 0}};
+  assert(route(5, 0, 4, 5, 1, legs, transfers).empty());
+  assert((route(5, 0, 4, 5, 2, legs, transfers) ==
+          std::vector<Point>{{2, 13}}));
+  legs[0].delay = 1;
+  assert(route(5, 0, 4, 5, 2, legs, transfers).empty());
   return 0;
 }
